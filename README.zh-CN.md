@@ -1,0 +1,124 @@
+# tik2text-skill
+
+[English](./README.md) | **简体中文**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB.svg)](https://www.python.org/)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-10b981.svg)](https://agentskills.io)
+
+> 给 AI Agent 发一个 **抖音 / TikTok 链接** 或 **本地音视频文件路径**，直接返回带标点的完整口播文案。零 Python 第三方依赖，首次运行自动送 3 分钟免费试用额度，由 [Tik2Text](https://tik2text.com/zh) 提供转写服务。
+
+开箱兼容 **Claude Code**、**Cursor**、**Codex**、**Antigravity**、**OpenClaw** 及所有支持 [Agent Skills](https://agentskills.io) 规范的 AI 工具。
+
+---
+
+## 核心特性
+
+- **零 `pip install` 依赖**：纯 Python 3 标准库实现（`urllib`、`json`、`subprocess`），不污染本地环境。
+- **支持 3 类输入**：
+  - **抖音 / TikTok 公开链接**（支持直接粘贴整段抖音分享口令）
+  - **本地音频文件**（`MP3`、`WAV`、`M4A`、`AAC`、`OGG`、`FLAC`、`WebM`）
+  - **本地视频文件**（`MP4`、`MOV`、`MKV`、`AVI` 等）——自动调用本机 `ffmpeg` 先抽取轻量 16 kHz 单声道语音轨再上传（1 GB 的 4K MP4 也能压缩到几 MB 秒传）
+- **零配置免费试用**：首次运行未配置 Key 时，自动领取 **3 分钟免费试用 Key**（7 天有效，按 `0600` 权限缓存在 `~/.config/tik2text/api_key`）。
+- **无缝升级付费时长卡**：需要更多时长时，在 [tik2text.com/zh](https://tik2text.com/zh#pricing) 购买时长卡密（3 小时起）并设置 `TIK2TEXT_API_KEY` 即可直接使用。
+
+---
+
+## 安装方式
+
+### 方式一：`skills` CLI 一键安装（推荐）
+
+```bash
+npx skills add chembohuang/tik2text-skill
+```
+
+### 方式二：手动克隆安装
+
+```bash
+git clone https://github.com/chembohuang/tik2text-skill.git
+cp -r tik2text-skill/skills/video-to-text ~/.agents/skills/video-to-text
+# Claude Code 用户也可复制到 ~/.claude/skills/video-to-text
+```
+
+---
+
+## 使用示例
+
+### 1. 在 AI Agent 中直接对话
+
+安装后直接发链接或文件路径，不需要记任何命令：
+
+- *“提取这个抖音视频的口播文案，并帮我拆解它前 3 秒的开头钩子：https://v.douyin.com/xxxxxxxx/”*
+- *“把这个 TikTok 视频转成文字，并翻译成中文要点总结：https://www.tiktok.com/@creator/video/1234567890”*
+- *“帮我转写 `./meeting.mp4`，整理成会议纪要和待办清单。”*
+- *“批量提取 `./a.mp4`、`./b.mp4`、`./c.mp4` 的口播文案，对比它们的开头写法。”*
+
+### 2. 命令行直接使用（CLI）
+
+```bash
+# 抖音 / TikTok 链接（支持直接粘贴整段抖音分享口令）
+python3 skills/video-to-text/scripts/transcribe.py "6.12 复制打开抖音，看看这个视频 https://v.douyin.com/xxxxxxxx/"
+
+# 本地 MP4 / MOV / MKV 视频（自动调用本机 ffmpeg 先抽音轨再上传）
+python3 skills/video-to-text/scripts/transcribe.py ./demo.mp4
+
+# 本地音频文件（mp3 / wav / m4a / aac / ogg / flac / webm）
+python3 skills/video-to-text/scripts/transcribe.py ./podcast.mp3
+
+# 输出完整 JSON（含标题、作者、时长、字数、剩余额度）
+python3 skills/video-to-text/scripts/transcribe.py ./demo.mp4 --format json
+
+# 保存为 Markdown 文件
+python3 skills/video-to-text/scripts/transcribe.py ./interview.wav --format markdown -o transcript.md
+
+# 查看当前 Key 剩余额度
+python3 skills/video-to-text/scripts/transcribe.py --quota
+```
+
+### 3. 直接调 Open API（n8n / Dify / Coze / 自定义脚本）
+
+```bash
+# 1. 领取免费试用 Key（3 分钟 / 7 天，受 IP / 网段 / 每日总量风控保护）
+curl -sS -X POST https://tik2text.com/api/v1/trial-key \
+  -H "Content-Type: application/json" \
+  -d '{"client":"my-workflow"}'
+
+# 2. 查询 Key 剩余额度
+curl -sS https://tik2text.com/api/v1/quota \
+  -H "Authorization: Bearer YOUR_API_KEY"
+
+# 3. 传抖音 / TikTok 链接转文字
+curl -sS -X POST https://tik2text.com/api/v1/transcribe \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://v.douyin.com/xxxxxxxx/"}'
+
+# 4. 上传本地音频转文字
+curl -sS -X POST https://tik2text.com/api/v1/transcribe \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: audio/mpeg" \
+  -H "X-Filename: demo.mp3" \
+  --data-binary @./demo.mp3
+```
+
+---
+
+## 环境变量说明
+
+| 变量名 | 说明 | 默认值 |
+|---|---|---|
+| `TIK2TEXT_API_KEY` | 付费时长卡密（`TIK-XXXX-XXXX-XXXX`）或试用 Key（`TRIAL-...`） | 首次运行自动领取 3 分钟免费试用 Key |
+| `TIK2TEXT_KEY_FILE` | 自动缓存试用 Key 的本地路径 | `~/.config/tik2text/api_key` |
+| `TIK2TEXT_API_BASE` | 自定义 API 地址 | `https://tik2text.com` |
+
+切换到付费卡密：
+
+```bash
+export TIK2TEXT_API_KEY="TIK-XXXX-XXXX-XXXX"
+```
+
+---
+
+## 开源协议
+
+[MIT](./LICENSE) © [Tik2Text](https://tik2text.com/zh)

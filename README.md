@@ -1,26 +1,30 @@
 # tik2text-skill
 
-> Turn any **TikTok / Douyin link** or **local video/audio file** into clean transcript text directly inside your AI coding agent — zero Python dependencies, instant 3-minute free trial, powered by [Tik2Text](https://tik2text.com).
+**English** | [简体中文](./README.zh-CN.md)
 
-> 给 AI Agent 发一个 **抖音 / TikTok 链接** 或 **本地音视频文件路径**，直接返回带标点的完整口播文案。零 Python 第三方依赖，开箱即送 3 分钟免费试用额度，由 [Tik2Text](https://tik2text.com) 提供转写服务。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB.svg)](https://www.python.org/)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-10b981.svg)](https://agentskills.io)
 
-Works with **Claude Code**, **Cursor**, **Codex**, **Antigravity**, **OpenClaw**, and any agent supporting the [Agent Skills](https://agentskills.io) standard.
+> Turn any **TikTok / Douyin link** or **local video/audio file** into clean, punctuated transcript text directly inside your AI coding agent — zero Python dependencies, instant 3-minute free trial, powered by [Tik2Text](https://tik2text.com).
+
+Works out of the box with **Claude Code**, **Cursor**, **Codex**, **Antigravity**, **OpenClaw**, and any agent supporting the [Agent Skills](https://agentskills.io) specification.
 
 ---
 
-## Features / 核心特性
+## Highlights
 
-- **1-Line Install, Zero `pip install`**: Pure Python 3 standard library (`urllib`, `json`, `subprocess`).
+- **Zero `pip install`**: Pure Python 3 standard library (`urllib`, `json`, `subprocess`).
 - **3 Input Types**:
   - Public **TikTok** & **Douyin** URLs (including full Chinese share copy)
   - Local **audio files** (`MP3`, `WAV`, `M4A`, `AAC`, `OGG`, `FLAC`, `WebM`)
-  - Local **video files** (`MP4`, `MOV`, `MKV`, `AVI`, etc.) — automatically strips a lightweight 16 kHz mono speech track locally via `ffmpeg` before uploading (a 1 GB 4K MP4 shrinks to a few MB)
-- **Zero-Config Free Trial**: First run automatically provisions a **3-minute free trial key** (valid 7 days, cached locally at `~/.config/tik2text/api_key`).
-- **Seamless Prepaid Upgrade**: Buy a prepaid key at [tik2text.com](https://tik2text.com/#pricing) (starts from 3 hours) and export `TIK2TEXT_API_KEY=TIK-XXXX-XXXX-XXXX`.
+  - Local **video files** (`MP4`, `MOV`, `MKV`, `AVI`, etc.) — automatically extracts a lightweight 16 kHz mono speech track locally via `ffmpeg` before uploading (a 1 GB 4K MP4 shrinks to a few MB)
+- **Zero-Config Free Trial**: On first run without a key, automatically provisions a **3-minute free trial key** (valid 7 days, cached locally at `~/.config/tik2text/api_key` with `0600` permissions).
+- **Simple Prepaid Upgrade**: Need more hours? Grab a prepaid duration key at [tik2text.com/#pricing](https://tik2text.com/#pricing) (starts from 3 hours) and export `TIK2TEXT_API_KEY`.
 
 ---
 
-## Installation / 一键安装
+## Installation
 
 ### Option 1: `skills` CLI (Recommended)
 
@@ -30,8 +34,6 @@ npx skills add chembohuang/tik2text-skill
 
 ### Option 2: Manual Install
 
-Clone or copy `skills/video-to-text` into your agent's skills directory:
-
 ```bash
 git clone https://github.com/chembohuang/tik2text-skill.git
 cp -r tik2text-skill/skills/video-to-text ~/.agents/skills/video-to-text
@@ -40,64 +42,82 @@ cp -r tik2text-skill/skills/video-to-text ~/.agents/skills/video-to-text
 
 ---
 
-## Usage / 使用方式
+## Usage
 
-### In Your AI Agent (Claude Code / Cursor / Codex / Antigravity)
+### 1. Ask Your AI Agent Directly
 
-Just ask naturally:
+Once installed, just paste a link or file path in natural language:
 
-- *"Extract the transcript from this TikTok video and summarize the 3 main points: https://www.tiktok.com/@.../video/..."*
-- *"提取这个抖音视频的口播文案，并帮我拆解前 5 秒的开头钩子：https://v.douyin.com/..."*
-- *"Transcribe `./meeting.mp4` and turn it into action items."*
+- *"Extract the transcript from this TikTok video and summarize the 3 main points: https://www.tiktok.com/@creator/video/1234567890"*
+- *"Transcribe `./meeting.mp4` and turn it into meeting notes and action items."*
+- *"Compare the opening 5-second hooks across `./a.mp4`, `./b.mp4`, and `./c.mp4`."*
 
-### Direct CLI Usage
+### 2. Direct CLI Usage
 
 ```bash
-# Public TikTok or Douyin URL
-python3 skills/video-to-text/scripts/transcribe.py "https://v.douyin.com/xxxxxxxx/"
+# Public TikTok or Douyin URL (also accepts full Douyin share copy)
+python3 skills/video-to-text/scripts/transcribe.py "https://www.tiktok.com/@creator/video/1234567890"
 
-# Local MP4 video (extracts compact audio via local ffmpeg first)
+# Local MP4 / MOV / MKV video (extracts compact audio locally via ffmpeg first)
 python3 skills/video-to-text/scripts/transcribe.py ./demo.mp4
 
-# Structured JSON output (title, author, duration, word_count, text, remaining_seconds)
-python3 skills/video-to-text/scripts/transcribe.py ./podcast.mp3 --format json
+# Local audio file (mp3 / wav / m4a / aac / ogg / flac / webm)
+python3 skills/video-to-text/scripts/transcribe.py ./podcast.mp3
 
-# Save Markdown transcript to file
+# Structured JSON output (title, author, duration, word_count, text, remaining_seconds)
+python3 skills/video-to-text/scripts/transcribe.py ./demo.mp4 --format json
+
+# Save Markdown transcript to a file
 python3 skills/video-to-text/scripts/transcribe.py ./interview.wav --format markdown -o transcript.md
 
-# Check remaining quota
+# Check remaining balance
 python3 skills/video-to-text/scripts/transcribe.py --quota
+```
+
+### 3. Direct Open API (`curl` / n8n / Dify / Custom Workflows)
+
+```bash
+# 1. Request a bounded free trial key (3 min / 7 days; IP/subnet/daily limits apply)
+curl -sS -X POST https://tik2text.com/api/v1/trial-key \
+  -H "Content-Type: application/json" \
+  -d '{"client":"my-workflow"}'
+
+# 2. Check remaining quota
+curl -sS https://tik2text.com/api/v1/quota \
+  -H "Authorization: Bearer YOUR_API_KEY"
+
+# 3. Transcribe a TikTok or Douyin URL
+curl -sS -X POST https://tik2text.com/api/v1/transcribe \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://www.tiktok.com/@creator/video/1234567890"}'
+
+# 4. Upload a local audio file
+curl -sS -X POST https://tik2text.com/api/v1/transcribe \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: audio/mpeg" \
+  -H "X-Filename: demo.mp3" \
+  --data-binary @./demo.mp3
 ```
 
 ---
 
-## Configuration / 配置说明
+## Configuration
 
 | Variable | Description | Default |
 |---|---|---|
-| `TIK2TEXT_API_KEY` | Your Tik2Text prepaid key (`TIK-XXXX-XXXX-XXXX`) or trial key | Auto-provisions 3-min free trial on first run |
+| `TIK2TEXT_API_KEY` | Prepaid key (`TIK-XXXX-XXXX-XXXX`) or trial key (`TRIAL-...`) | Auto-provisions 3-min free trial on first run |
 | `TIK2TEXT_KEY_FILE` | Custom path for caching the auto-provisioned trial key | `~/.config/tik2text/api_key` |
 | `TIK2TEXT_API_BASE` | Override API base URL | `https://tik2text.com` |
 
-> **Need more hours?** Grab a prepaid duration key at [https://tik2text.com/#pricing](https://tik2text.com/#pricing) and set:
-> ```bash
-> export TIK2TEXT_API_KEY="TIK-XXXX-XXXX-XXXX"
-> ```
+To upgrade from the free trial to a prepaid key:
 
----
-
-## Open API Reference / 开放接口说明
-
-Want to call the API directly from your own scripts, n8n, or workflow?
-
-- `POST https://tik2text.com/api/v1/trial-key` — Request a bounded free trial key (3 min, 7 days; IP/subnet/daily anti-abuse limits apply)
-- `GET https://tik2text.com/api/v1/quota` — Query remaining balance (`Authorization: Bearer <KEY>`)
-- `POST https://tik2text.com/api/v1/transcribe` — Transcribe either:
-  - JSON body: `{"url": "https://www.tiktok.com/..."}`
-  - Raw audio body: `Content-Type: audio/wav` + `X-Filename: audio.wav`
+```bash
+export TIK2TEXT_API_KEY="TIK-XXXX-XXXX-XXXX"
+```
 
 ---
 
 ## License
 
-[MIT](./LICENSE) © Tik2Text
+[MIT](./LICENSE) © [Tik2Text](https://tik2text.com)
