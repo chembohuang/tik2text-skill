@@ -138,11 +138,17 @@ curl -sS -X POST https://tik2text.com/api/v1/transcribe \
 | `TIK2TEXT_KEY_FILE` | 自动缓存试用 Key 的本地路径 | `~/.config/tik2text/api_key` |
 | `TIK2TEXT_API_BASE` | 自定义 API 地址 | `https://tik2text.com` |
 
-切换到付费卡密：
+### 如何购买并配置付费时长卡密
 
-```bash
-export TIK2TEXT_API_KEY="TIK-XXXX-XXXX-XXXX"
-```
+免费 3 分钟试用用完后，无需注册账号或包月订阅，直接按量购买时长卡密即可：
+
+1. **购买卡密**：打开 [tik2text.com/zh#pricing](https://tik2text.com/zh#pricing)（支持微信 / 支付宝扫码，3 小时体验卡 ¥4.90 起），付款后页面立即显示 `TIK-XXXX-XXXX-XXXX` 格式卡密。
+2. **配置使用（三选一）**：
+   - **Skill 用户**：直接把 `TIK-XXXX-XXXX-XXXX` 发给你的 AI 助手（让它写入 `~/.config/tik2text/api_key`），或在终端执行：
+     ```bash
+     export TIK2TEXT_API_KEY="TIK-XXXX-XXXX-XXXX"
+     ```
+   - **豆包 / 远程 MCP 用户**：直接在对话里把卡密发给助手，或在连接器配置请求头 `Authorization: Bearer TIK-XXXX-XXXX-XXXX`（若客户端无请求头配置项，可将连接地址改为 `https://tik2text.com/mcp?api_key=TIK-XXXX-XXXX-XXXX`）。
 
 ---
 

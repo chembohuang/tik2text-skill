@@ -139,11 +139,17 @@ curl -sS -X POST https://tik2text.com/api/v1/transcribe \
 | `TIK2TEXT_KEY_FILE` | Custom path for caching the auto-provisioned trial key | `~/.config/tik2text/api_key` |
 | `TIK2TEXT_API_BASE` | Override API base URL | `https://tik2text.com` |
 
-To upgrade from the free trial to a prepaid key:
+### How to Buy & Configure a Prepaid Key
 
-```bash
-export TIK2TEXT_API_KEY="TIK-XXXX-XXXX-XXXX"
-```
+No account registration or recurring subscription required — pay only for the hours you need:
+
+1. **Get a prepaid key**: Purchase a duration pack at [tik2text.com/#pricing](https://tik2text.com/#pricing) (Stripe card payment, from **$1.19 / 3 hours**) or [tik2text.com/zh#pricing](https://tik2text.com/zh#pricing) (WeChat Pay / Alipay, from **¥4.90 / 3 hours**). You receive a `TIK-XXXX-XXXX-XXXX` key immediately after checkout.
+2. **Apply your key**:
+   - **Agent Skill**: Paste your `TIK-XXXX-XXXX-XXXX` key to your assistant to save in `~/.config/tik2text/api_key`, or set:
+     ```bash
+     export TIK2TEXT_API_KEY="TIK-XXXX-XXXX-XXXX"
+     ```
+   - **Remote MCP**: Pass the key in chat (`api_key` argument), set the client header `Authorization: Bearer TIK-XXXX-XXXX-XXXX`, or append `?api_key=TIK-XXXX-XXXX-XXXX` to the MCP URL for clients without custom headers.
 
 ---
 

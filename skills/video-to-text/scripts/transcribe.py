@@ -28,6 +28,7 @@ from urllib.request import Request, urlopen
 DEFAULT_API_BASE = "https://tik2text.com"
 USER_AGENT = "tik2text-skill/1.0"
 UPGRADE_URL = "https://tik2text.com/#pricing"
+UPGRADE_URL_ZH = "https://tik2text.com/zh#pricing"
 
 DIRECT_AUDIO_EXTS = {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac", ".webm"}
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".avi", ".flv", ".ts", ".m4v", ".wmv", ".mpg", ".mpeg", ".3gp"}
@@ -414,14 +415,34 @@ def main(argv: Optional[list[str]] = None) -> int:
                 f"Done ({dur:.1f}s transcribed{note} | remaining: {rem_min:.1f} min).",
                 file=sys.stderr,
             )
-            if result.get("is_trial") and float(result.get("remaining_seconds", 0)) < 15:
-                print(f"Free trial almost finished. Get a prepaid key at {UPGRADE_URL}", file=sys.stderr)
+            if result.get("is_truncated") or (result.get("is_trial") and float(result.get("remaining_seconds", 0)) < 60):
+                print(
+                    f"Need more time? Buy a prepaid key (no subscription, instant TIK-XXXX key):\n"
+                    f"  - 中文（微信/支付宝，3小时 ¥4.90 起）: {UPGRADE_URL_ZH}\n"
+                    f"  - International (Stripe, from $1.19 / 3h): {UPGRADE_URL}",
+                    file=sys.stderr,
+                )
         return 0
     except ApiError as exc:
         print(f"Error [{exc.code}]: {exc.message}", file=sys.stderr)
-        if exc.code in {"trial_exhausted", "trial_expired", "key_exhausted", "key_expired", "trial_already_claimed", "trial_daily_cap_reached"}:
-            print(f"Upgrade / get a prepaid key: {exc.upgrade_url}", file=sys.stderr)
-            print("Then set: export TIK2TEXT_API_KEY=TIK-XXXX-XXXX-XXXX", file=sys.stderr)
+        if exc.code in {
+            "trial_exhausted",
+            "trial_expired",
+            "key_exhausted",
+            "key_expired",
+            "trial_already_claimed",
+            "trial_subnet_cap_reached",
+            "trial_daily_cap_reached",
+            "trial_disabled",
+        }:
+            print(
+                f"Buy a prepaid key (no subscription, instant TIK-XXXX key):\n"
+                f"  - 中文（微信/支付宝，3小时 ¥4.90 起）: {UPGRADE_URL_ZH}\n"
+                f"  - International (Stripe, from $1.19 / 3h): {exc.upgrade_url}\n"
+                f"Then paste your TIK-XXXX key to your AI assistant, save it to ~/.config/tik2text/api_key, "
+                f"or run: export TIK2TEXT_API_KEY=TIK-XXXX-XXXX-XXXX",
+                file=sys.stderr,
+            )
         return 1
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
