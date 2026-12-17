@@ -258,6 +258,29 @@ class TranscribeCliTests(unittest.TestCase):
         self.assertTrue(self.mock.calls[-1]["filename"].startswith("clip."))
         self.assertIn(Path(self.mock.calls[-1]["filename"]).suffix, {".mp3", ".m4a", ".wav"})
 
+    def test_large_local_audio_auto_compresses_via_ffmpeg(self) -> None:
+        if not transcribe.shutil.which("ffmpeg"):
+            self.skipTest("ffmpeg not installed")
+        wav_path = Path(self.tmp.name) / "huge_recording.wav"
+        make_wav_file(wav_path, seconds=2.0)  # ~64 KB WAV
+        raw_size = wav_path.stat().st_size
+        out = io.StringIO()
+        with patch.object(transcribe, "AUTO_COMPRESS_THRESHOLD_BYTES", 1024), \
+             patch("sys.stdout", out), patch("sys.stderr", io.StringIO()):
+            rc = transcribe.main(
+                [
+                    "--api-base",
+                    self.mock.base_url,
+                    "--api-key",
+                    "TIK-1111-2222-3333",
+                    str(wav_path),
+                ]
+            )
+        self.assertEqual(rc, 0)
+        self.assertEqual(out.getvalue().strip(), "Local audio transcript text.")
+        self.assertTrue(self.mock.calls[-1]["filename"].startswith("huge_recording."))
+        self.assertLess(self.mock.calls[-1]["bytes"], raw_size)
+
 
 if __name__ == "__main__":
     unittest.main()

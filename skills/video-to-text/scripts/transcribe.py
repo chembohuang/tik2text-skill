@@ -31,6 +31,7 @@ UPGRADE_URL = "https://tik2text.com/#pricing"
 
 DIRECT_AUDIO_EXTS = {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac", ".webm"}
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".avi", ".flv", ".ts", ".m4v", ".wmv", ".mpg", ".mpeg", ".3gp"}
+AUTO_COMPRESS_THRESHOLD_BYTES = 18 * 1024 * 1024  # Compress large audio (>18 MB) locally via ffmpeg if installed.
 
 
 def _key_cache_path() -> Path:
@@ -267,6 +268,16 @@ def transcribe_source(
                 audio_path, upload_name = extract_audio_from_video(candidate, Path(tmpdir))
                 return _http_upload_file(endpoint, audio_path, upload_name, api_key=api_key)
         if ext in DIRECT_AUDIO_EXTS:
+            if candidate.stat().st_size > AUTO_COMPRESS_THRESHOLD_BYTES and shutil.which("ffmpeg"):
+                with tempfile.TemporaryDirectory(prefix="tik2text-skill-") as tmpdir:
+                    if not quiet:
+                        size_mb = candidate.stat().st_size / (1024 * 1024)
+                        print(
+                            f"Compressing large audio {candidate.name} ({size_mb:.1f} MB) via local ffmpeg before uploading...",
+                            file=sys.stderr,
+                        )
+                    audio_path, upload_name = extract_audio_from_video(candidate, Path(tmpdir))
+                    return _http_upload_file(endpoint, audio_path, upload_name, api_key=api_key)
             return _http_upload_file(endpoint, candidate, candidate.name, api_key=api_key)
         raise RuntimeError(
             f"Unsupported local file extension '{ext or 'none'}'. "

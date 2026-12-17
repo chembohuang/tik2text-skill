@@ -80,7 +80,7 @@ No local Python or CLI needed for public TikTok/Douyin URLs — connect directly
 
 - **MCP Endpoint**: `https://tik2text.com/mcp`
 - **Tools**: `transcribe_video`, `get_quota`, `request_trial_key`
-- **Auth**: Pass `Authorization: Bearer TIK-XXXX-XXXX-XXXX` header, or append `?api_key=YOUR_KEY`, or let the assistant call `request_trial_key` once for a free 3-minute trial.
+- **Auth**: Pass `Authorization: Bearer TIK-XXXX-XXXX-XXXX` header (recommended), or let the assistant call `request_trial_key` once for a free 3-minute trial. For clients without custom header fields, `?api_key=YOUR_KEY` is also supported (redacted from server logs).
 
 ```json
 {

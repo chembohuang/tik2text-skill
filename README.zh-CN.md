@@ -81,7 +81,7 @@ python3 skills/video-to-text/scripts/transcribe.py --quota
 
 - **Remote MCP 地址**：`https://tik2text.com/mcp`
 - **暴露工具**：`transcribe_video`、`get_quota`、`request_trial_key`
-- **鉴权方式**：在请求头填 `Authorization: Bearer TIK-XXXX-XXXX-XXXX`，或直接在 URL 后拼 `?api_key=YOUR_KEY`；未配置 Key 时也可让 AI 先调一次 `request_trial_key` 领 3 分钟免费试用。
+- **鉴权方式**：优先在请求头填 `Authorization: Bearer TIK-XXXX-XXXX-XXXX`；未配置 Key 时可让 AI 先调一次 `request_trial_key` 领 3 分钟免费试用。对不支持自定义 Header 的客户端，也兼容在 URL 后拼 `?api_key=YOUR_KEY`（服务端已做日志脱敏）。
 
 ```json
 {
