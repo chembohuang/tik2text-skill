@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.chembohuang/tik2text",
+  "title": "Tik2Text Video-to-Text MCP Server",
+  "description": "Extract clean, punctuated transcripts from public TikTok and Douyin video links via Streamable HTTP MCP (with a 3-minute free trial).",
+  "websiteUrl": "https://tik2text.com",
+  "repository": {
+    "url": "https://github.com/chembohuang/tik2text-skill",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://tik2text.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer token: 'Bearer TIK-XXXX-XXXX-XXXX' (prepaid) or 'Bearer TRIAL-...' (3-min free trial via request_trial_key tool).",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
