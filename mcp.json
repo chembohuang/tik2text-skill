@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tik2text": {
+      "type": "http",
+      "url": "https://tik2text.com/mcp"
+    }
+  }
+}
