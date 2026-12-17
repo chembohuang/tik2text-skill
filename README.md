@@ -74,7 +74,34 @@ python3 skills/video-to-text/scripts/transcribe.py ./interview.wav --format mark
 python3 skills/video-to-text/scripts/transcribe.py --quota
 ```
 
-### 3. Direct Open API (`curl` / n8n / Dify / Custom Workflows)
+### 3. Remote MCP Server (Zero Python / Works in Claude.ai, Cherry Studio, Cursor, Trae, Dify, Coze)
+
+No local Python or CLI needed for public TikTok/Douyin URLs — connect directly to the stateless Streamable HTTP MCP endpoint:
+
+- **MCP Endpoint**: `https://tik2text.com/mcp`
+- **Tools**: `transcribe_video`, `get_quota`, `request_trial_key`
+- **Auth**: Pass `Authorization: Bearer TIK-XXXX-XXXX-XXXX` header, or append `?api_key=YOUR_KEY`, or let the assistant call `request_trial_key` once for a free 3-minute trial.
+
+```json
+{
+  "mcpServers": {
+    "tik2text": {
+      "url": "https://tik2text.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_TIK2TEXT_API_KEY"
+      }
+    }
+  }
+}
+```
+
+### 4. ChatGPT Custom GPT / Coze / Dify OpenAPI Schema
+
+Import the OpenAPI 3.1.0 schema URL directly into **ChatGPT Custom GPT Actions**, **Coze**, **Dify**, or **FastGPT**:
+
+- **OpenAPI Schema URL**: `https://tik2text.com/api/v1/openapi.json`
+
+### 5. Direct Open API (`curl` / n8n / Custom Workflows)
 
 ```bash
 # 1. Request a bounded free trial key (3 min / 7 days; IP/subnet/daily limits apply)

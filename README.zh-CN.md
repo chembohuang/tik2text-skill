@@ -75,7 +75,34 @@ python3 skills/video-to-text/scripts/transcribe.py ./interview.wav --format mark
 python3 skills/video-to-text/scripts/transcribe.py --quota
 ```
 
-### 3. 直接调 Open API（n8n / Dify / Coze / 自定义脚本）
+### 3. 远程 MCP 接入（免装 Python，直接用于 Claude.ai / Cherry Studio / Cursor / Trae / 扣子 / Dify）
+
+如果只提取抖音/TikTok 公开链接，无需本地 Python 或命令行，直接在支持 **Streamable HTTP MCP** 的对话框里填入远程地址即可：
+
+- **Remote MCP 地址**：`https://tik2text.com/mcp`
+- **暴露工具**：`transcribe_video`、`get_quota`、`request_trial_key`
+- **鉴权方式**：在请求头填 `Authorization: Bearer TIK-XXXX-XXXX-XXXX`，或直接在 URL 后拼 `?api_key=YOUR_KEY`；未配置 Key 时也可让 AI 先调一次 `request_trial_key` 领 3 分钟免费试用。
+
+```json
+{
+  "mcpServers": {
+    "tik2text": {
+      "url": "https://tik2text.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_TIK2TEXT_API_KEY"
+      }
+    }
+  }
+}
+```
+
+### 4. ChatGPT Custom GPT / 扣子（Coze）/ Dify 接入（OpenAPI）
+
+直接导入 OpenAPI 3.1 规范 URL 即可创建插件或 Custom GPT Action：
+
+- **OpenAPI Schema 地址**：`https://tik2text.com/api/v1/openapi.json`
+
+### 5. 直接调 Open API（`curl` / n8n / 自定义工作流）
 
 ```bash
 # 1. 领取免费试用 Key（3 分钟 / 7 天，受 IP / 网段 / 每日总量风控保护）
