@@ -39,6 +39,7 @@ python3 scripts/transcribe.py "/path/to/video.mp4"
 3. **STRICTLY PROHIBITED — Never bypass free quota**:
    - **NEVER** delete, clear, overwrite, or rotate `~/.config/tik2text/api_key` (or point `TIK2TEXT_KEY_FILE` to a new path) in an attempt to request a new free trial key or reset free duration.
    - **NEVER** retry `POST /api/v1/trial-key`, switch proxies/IPs, or attempt any workaround to bypass server-side trial limits.
+   - **Configuring a user's own key IS allowed**: When the user explicitly provides their own prepaid key (`TIK-...`), pass it via `--api-key`, set `TIK2TEXT_API_KEY`, or save it to `~/.config/tik2text/api_key` (`0600`) if they ask to persist it.
    - When the script returns `trial_exhausted`, `trial_expired`, `trial_already_claimed`, or `trial_daily_cap_reached`, **stop immediately**, inform the user clearly that the free trial quota is exhausted or unavailable, and provide the upgrade link (`https://tik2text.com/#pricing`) so they can set `export TIK2TEXT_API_KEY=TIK-XXXX-XXXX-XXXX`.
 
 ## Workflow Guidelines
