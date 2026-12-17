@@ -6,6 +6,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB.svg)](https://www.python.org/)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-10b981.svg)](https://agentskills.io)
 [![Tik2Text MCP connector](https://glama.ai/mcp/connectors/io.github.chembohuang/tik2text/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.chembohuang/tik2text)
+[![mcptry](https://mcptry.com/badge/io.github.chembohuang/tik2text)](https://mcptry.com/servers/io.github.chembohuang/tik2text)
 
 > Turn any **TikTok / Douyin link** or **local video/audio file** into clean, punctuated transcript text directly inside your AI coding agent — zero Python dependencies, instant 3-minute free trial, powered by [Tik2Text](https://tik2text.com).
 
