@@ -145,6 +145,15 @@ export TIK2TEXT_API_KEY="TIK-XXXX-XXXX-XXXX"
 
 ---
 
+## Free Trial Policy & Fair Use
+
+- **Allowance**: Each auto-provisioned trial key (`TRIAL-...`) includes **3 minutes** of total transcription (valid for **7 days**, up to **20 MB** per audio upload, queued behind prepaid traffic).
+- **Server-Side Limits**: Trial issuance is enforced server-side (1 trial key per IP per 30 days, per-subnet daily cap, and a global daily cap).
+- **No Bypass / No Key Deletion**: Deleting `~/.config/tik2text/api_key` or changing `TIK2TEXT_KEY_FILE` **will not reset** your free quota and is explicitly prohibited in `SKILL.md`. If you delete a trial key by mistake, the server will not re-issue it for the same IP during the cooldown window (you can still use the 3 free daily minutes on [tik2text.com](https://tik2text.com) in a browser, or upgrade to a prepaid key).
+- **Prepaid Keys (`TIK-...`)**: Start from 3 hours at [tik2text.com/#pricing](https://tik2text.com/#pricing), support up to **100 MB** uploads with priority processing, and can always be recovered by order ID or email if misplaced.
+
+---
+
 ## License
 
 [MIT](./LICENSE) © [Tik2Text](https://tik2text.com)

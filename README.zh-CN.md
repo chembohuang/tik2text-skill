@@ -146,6 +146,15 @@ export TIK2TEXT_API_KEY="TIK-XXXX-XXXX-XXXX"
 
 ---
 
+## 免费试用规则与风控说明
+
+- **试用额度**：首次自动领取的免费试用 Key（`TRIAL-...`）包含 **3 分钟** 总转写时长（**7 天有效**，单次上传上限 **20 MB**，走免费队列排队，不抢占付费并发）。
+- **服务端风控**：试用 Key 发放由服务端统一风控（单 IP 30 天限领 1 次、同网段每日限额、全站每日总发放硬上限）。
+- **禁止删 Key 绕过**：删除本地 `~/.config/tik2text/api_key` 或修改 `TIK2TEXT_KEY_FILE` **不会重置免费额度**，且 `SKILL.md` 内已明确禁止 Agent 通过删 Key、换缓存路径或重复请求试用接口绕过免费时长。误删试用 Key 后冷却期内服务端不会重发（可在浏览器访问 [tik2text.com/zh](https://tik2text.com/zh) 使用网页端每日 3 分钟免费额度，或升级付费卡密）。
+- **付费时长卡（`TIK-...`）**：3 小时起（[tik2text.com/zh#pricing](https://tik2text.com/zh#pricing)），支持最高 **100 MB** 上传与付费优先通道；本地丢失可随时在官网通过订单或邮箱找回。
+
+---
+
 ## 开源协议
 
 [MIT](./LICENSE) © [Tik2Text](https://tik2text.com/zh)

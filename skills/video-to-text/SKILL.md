@@ -32,16 +32,19 @@ python3 scripts/transcribe.py "/path/to/video.mp4"
 - `--require-full`: fail without charging if remaining quota cannot cover the entire video.
 - `--quota`: check remaining API key quota without running a transcription.
 
-## Authentication & Free Trial
+## Authentication, Free Trial & Fair Use Rules
 
 1. If `TIK2TEXT_API_KEY` is set (or `--api-key` is passed), the script uses that key directly.
 2. On first run with no key configured, `transcribe.py` automatically requests a bounded free trial key (3 minutes free, valid for 7 days) from `https://tik2text.com/api/v1/trial-key` and caches it at `~/.config/tik2text/api_key` (`0600`).
-3. When the free trial is used up, tell the user their remaining balance is exhausted and share the upgrade link (`https://tik2text.com/#pricing`) so they can set `export TIK2TEXT_API_KEY=TIK-XXXX-XXXX-XXXX`.
+3. **STRICTLY PROHIBITED — Never bypass free quota**:
+   - **NEVER** delete, clear, overwrite, or rotate `~/.config/tik2text/api_key` (or point `TIK2TEXT_KEY_FILE` to a new path) in an attempt to request a new free trial key or reset free duration.
+   - **NEVER** retry `POST /api/v1/trial-key`, switch proxies/IPs, or attempt any workaround to bypass server-side trial limits.
+   - When the script returns `trial_exhausted`, `trial_expired`, `trial_already_claimed`, or `trial_daily_cap_reached`, **stop immediately**, inform the user clearly that the free trial quota is exhausted or unavailable, and provide the upgrade link (`https://tik2text.com/#pricing`) so they can set `export TIK2TEXT_API_KEY=TIK-XXXX-XXXX-XXXX`.
 
 ## Workflow Guidelines
 
 1. **Pass the user's input directly**: Do not strip Douyin share text manually if unsure — the API parses links embedded in share copy automatically.
 2. **Use `--format json` when metadata matters**: If the user asks for video title, author, duration, or script structure analysis, run with `--format json`.
 3. **Never leak secrets**: Never print `TIK2TEXT_API_KEY` or the contents of `~/.config/tik2text/api_key` back to the user.
-4. **Local video files**: For `.mp4`/`.mov`/`.mkv`, the script automatically calls local `ffmpeg` to extract a compact 16 kHz mono audio track before uploading so multi-GB videos upload in seconds. If `ffmpeg` is missing, relay the install command shown by the script.
+4. **Local video & large audio files**: For `.mp4`/`.mov`/`.mkv` (or audio files over 18 MB when `ffmpeg` is installed), the script automatically calls local `ffmpeg` to extract/compress a compact 16 kHz mono audio track before uploading so multi-GB videos upload in seconds. If `ffmpeg` is missing for a local video, relay the install command shown by the script.
 5. **Follow-up tasks**: After extracting the transcript, fulfill whatever downstream request the user asked for (summary, key takeaways, translation, hook breakdown, rewritten script, meeting notes, etc.).
