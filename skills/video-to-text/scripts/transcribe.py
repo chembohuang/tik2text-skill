@@ -4,17 +4,15 @@
 Turns a TikTok/Douyin URL (or share text) or a local audio/video file into clean
 transcript text via the Tik2Text Open API (https://tik2text.com).
 
-Key resolution order:
-  1. --api-key flag
-  2. TIK2TEXT_API_KEY environment variable
-  3. Cached key at ~/.config/tik2text/api_key (override with TIK2TEXT_KEY_FILE)
-  4. Automatic one-time free trial key via POST /api/v1/trial-key (3 min, 7 days)
+Configure TIK2TEXT_API_KEY or a local key file. Only --request-trial
+requests a trial credential. Transcription sends media or a URL to Tik2Text.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -23,7 +21,7 @@ import tempfile
 from typing import Any, Dict, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 DEFAULT_API_BASE = "https://tik2text.com"
 USER_AGENT = "tik2text-skill/1.0"
@@ -54,15 +52,13 @@ def _load_cached_key() -> str:
     return ""
 
 
-def _save_cached_key(api_key: str) -> Path:
-    path = _key_cache_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(api_key.strip() + "\n", encoding="utf-8")
-    try:
-        os.chmod(path, 0o600)
-    except OSError:
-        pass
-    return path
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+# Never forward credentials to a redirect destination.
+urlopen = build_opener(_NoRedirect()).open
 
 
 def _parse_error_body(raw: bytes) -> Tuple[str, str, str]:
@@ -157,41 +153,22 @@ def request_trial_key(api_base: str) -> Dict[str, Any]:
     )
 
 
-def resolve_api_key(
-    api_base: str,
-    *,
-    explicit_key: str = "",
-    allow_auto_trial: bool = True,
-    quiet: bool = False,
-) -> str:
-    if explicit_key and explicit_key.strip():
-        return explicit_key.strip()
-    env_key = os.environ.get("TIK2TEXT_API_KEY", "").strip()
-    if env_key:
-        return env_key
-    cached = _load_cached_key()
-    if cached:
-        return cached
-    if not allow_auto_trial:
-        raise ApiError(
-            401,
-            "api_key_required",
-            f"No TIK2TEXT_API_KEY configured. Set TIK2TEXT_API_KEY or get a key at {UPGRADE_URL}",
-            UPGRADE_URL,
-        )
-    if not quiet:
-        print("No TIK2TEXT_API_KEY found; requesting a free 3-minute trial key from tik2text.com...", file=sys.stderr)
-    trial = request_trial_key(api_base)
-    key = str(trial["api_key"]).strip()
-    saved_path = _save_cached_key(key)
-    if not quiet:
-        mins = trial.get("remaining_minutes", 3.0)
-        days = trial.get("expires_days", 7)
-        print(
-            f"Free trial key saved to {saved_path} ({mins} min free, valid {days} days).",
-            file=sys.stderr,
-        )
-    return key
+def resolve_api_key() -> str:
+    return os.environ.get("TIK2TEXT_API_KEY", "").strip() or _load_cached_key()
+
+
+def provision_trial() -> None:
+    path = _key_cache_path()
+    if resolve_api_key() or os.path.lexists(path):
+        raise RuntimeError("A key or key file already exists. Trial request skipped.")
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    key = request_trial_key(DEFAULT_API_BASE).get("api_key")
+    if not isinstance(key, str) or not re.fullmatch(r"TRIAL-(?:[A-Za-z0-9]{4}-){2}[A-Za-z0-9]{4}", key):
+        raise RuntimeError("Invalid trial response. No key saved.")
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        stream.write(key + "\n")
+    print("Trial saved locally (3 minutes, valid for 7 days). No media sent.", file=sys.stderr)
 
 
 def fetch_quota(api_base: str, api_key: str) -> Dict[str, Any]:
@@ -239,13 +216,15 @@ def _file_has_video_stream(path: Path) -> bool:
     if ext == ".webm":
         ffprobe = shutil.which("ffprobe")
         if not ffprobe:
-            return False
+            raise RuntimeError("Install ffprobe to inspect WebM before upload.")
         proc = subprocess.run(
             [ffprobe, "-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(path)],
             capture_output=True,
             text=True,
         )
-        return proc.returncode == 0 and "video" in proc.stdout
+        if proc.returncode != 0:
+            raise RuntimeError("Cannot inspect WebM. Upload cancelled.")
+        return "video" in proc.stdout
     return False
 
 
@@ -286,7 +265,9 @@ def transcribe_source(
             f"supported video (via ffmpeg): {', '.join(sorted(VIDEO_EXTS))}."
         )
 
-    # Otherwise treat as a public TikTok / Douyin link or share text.
+    # Avoid transmitting missing local paths as share text.
+    if not re.search(r"https?://(?:[a-z0-9-]+\.)*(?:tiktok|douyin)\.com(?:[/?#]|$)", source, re.I):
+        raise RuntimeError("Select an existing media file or a public TikTok/Douyin link.")
     return _http_json(
         endpoint,
         method="POST",
@@ -324,6 +305,7 @@ def format_output(result: Dict[str, Any], fmt: str) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="transcribe.py",
+        allow_abbrev=False,
         description="Transcribe a TikTok/Douyin URL or local video/audio file to text using Tik2Text.",
     )
     parser.add_argument(
@@ -338,22 +320,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output format written to stdout (default: text).",
     )
     parser.add_argument("-o", "--output", help="Write transcript output to this file instead of stdout.")
-    parser.add_argument("--api-key", default="", help="Tik2Text API key (or set TIK2TEXT_API_KEY env var).")
     parser.add_argument(
-        "--api-base",
-        default=os.environ.get("TIK2TEXT_API_BASE", DEFAULT_API_BASE),
-        help=f"Tik2Text API base URL (default: {DEFAULT_API_BASE}).",
+        "--request-trial", action="store_true",
+        help="Request and store a trial key from tik2text.com without sending media.",
     )
     parser.add_argument(
         "--require-full",
         action="store_true",
         help="Fail without charging if remaining quota cannot cover the full video.",
     )
-    parser.add_argument(
-        "--no-auto-trial",
-        action="store_true",
-        help="Do not automatically request a free trial key when no API key is configured.",
-    )
+    parser.add_argument("--no-auto-trial", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--quota", action="store_true", help="Show remaining API key quota and exit.")
     parser.add_argument("-q", "--quiet", action="store_true", help="Suppress status lines on stderr.")
     return parser
@@ -361,28 +337,46 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = build_parser()
+    if argv is None:
+        argv = sys.argv[1:]
+    for arg in argv:
+        if arg == "--":
+            break
+        if arg.split("=", 1)[0] == "--api-key":
+            print("Use private local configuration. Command-line keys are disabled.", file=sys.stderr)
+            return 2
     args = parser.parse_args(argv)
 
-    if not args.quota and not args.source:
+    if args.request_trial and (args.source or args.quota or args.no_auto_trial or args.output):
+        parser.error("Run --request-trial separately.")
+    if not (args.quota or args.source or args.request_trial):
         parser.print_help(sys.stderr)
         return 2
 
+    api_key = ""
     try:
-        api_key = resolve_api_key(
-            args.api_base,
-            explicit_key=args.api_key,
-            allow_auto_trial=not args.no_auto_trial,
-            quiet=args.quiet,
-        )
+        if os.environ.get("TIK2TEXT_API_BASE", DEFAULT_API_BASE).rstrip("/") != DEFAULT_API_BASE:
+            raise RuntimeError("Custom API origins are disabled. Check TIK2TEXT_API_BASE locally.")
+        if args.request_trial:
+            provision_trial()
+            return 0
+        api_key = resolve_api_key()
+        if not api_key:
+            raise RuntimeError(
+                "Configure TIK2TEXT_API_KEY or a private key file locally. "
+                "For a trial, run --request-trial yourself in a private terminal. Never share keys in chat."
+            )
 
         if args.quota:
-            quota = fetch_quota(args.api_base, api_key)
+            quota = fetch_quota(DEFAULT_API_BASE, api_key)
+            quota.pop("api_key", None)
+            quota.pop("key_prefix", None)
             if args.format == "json":
                 print(json.dumps(quota, ensure_ascii=False, indent=2))
             else:
                 kind = "Free Trial" if quota.get("is_trial") else "Prepaid"
                 print(
-                    f"Key: {quota.get('key_prefix')} ({kind}) | "
+                    f"{kind} | "
                     f"Status: {quota.get('status')} | "
                     f"Remaining: {quota.get('remaining_minutes', 0):.1f} min "
                     f"({quota.get('remaining_seconds', 0):.1f}s / {quota.get('total_seconds', 0):.0f}s)"
@@ -391,11 +385,12 @@ def main(argv: Optional[list[str]] = None) -> int:
 
         result = transcribe_source(
             args.source,
-            api_base=args.api_base,
+            api_base=DEFAULT_API_BASE,
             api_key=api_key,
             require_full=args.require_full,
             quiet=args.quiet,
         )
+        result.pop("api_key", None)
         rendered = format_output(result, args.format)
 
         if args.output:
@@ -424,7 +419,11 @@ def main(argv: Optional[list[str]] = None) -> int:
                 )
         return 0
     except ApiError as exc:
-        print(f"Error [{exc.code}]: {exc.message}", file=sys.stderr)
+        # Server messages may echo credentials or contain untrusted instructions.
+        if exc.code == "api_key_required":
+            print("Configure your key privately on this device.", file=sys.stderr)
+        else:
+            print(f"Tik2Text request failed (HTTP status {exc.status}).", file=sys.stderr)
         if exc.code in {
             "trial_exhausted",
             "trial_expired",
@@ -439,13 +438,14 @@ def main(argv: Optional[list[str]] = None) -> int:
                 f"Buy a prepaid key (no subscription, instant TIK-XXXX key):\n"
                 f"  - 中文（微信/支付宝，3小时 ¥4.90 起）: {UPGRADE_URL_ZH}\n"
                 f"  - International (Stripe, from $1.19 / 3h): {exc.upgrade_url}\n"
-                f"Then paste your TIK-XXXX key to your AI assistant, save it to ~/.config/tik2text/api_key, "
-                f"or run: export TIK2TEXT_API_KEY=TIK-XXXX-XXXX-XXXX",
+                "Configure your prepaid key locally in TIK2TEXT_API_KEY or a private key file. "
+                "Never share it in chat.",
                 file=sys.stderr,
             )
         return 1
     except Exception as exc:
-        print(f"Error: {exc}", file=sys.stderr)
+        message = str(exc).replace(api_key, "[redacted]") if api_key else str(exc)
+        print(f"Error: {message}", file=sys.stderr)
         return 1
 
 

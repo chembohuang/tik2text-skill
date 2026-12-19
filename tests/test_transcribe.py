@@ -162,18 +162,30 @@ class TranscribeCliTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.key_file = Path(self.tmp.name) / "api_key"
 
+        for context in (
+            patch.object(transcribe, "DEFAULT_API_BASE", self.mock.base_url),
+            patch.dict(os.environ, {"TIK2TEXT_API_BASE": self.mock.base_url,
+                                    "TIK2TEXT_API_KEY": "TIK-1111-2222-3333",
+                                    "TIK2TEXT_KEY_FILE": str(self.key_file)}),
+        ):
+            context.start()
+            self.addCleanup(context.stop)
+
     def tearDown(self) -> None:
         self.mock.close()
         self.tmp.cleanup()
 
-    def test_auto_trial_provisioning_caches_key_and_transcribes_url(self) -> None:
+    def test_explicit_trial_provisioning_caches_key_and_transcribes_url(self) -> None:
         out = io.StringIO()
         err = io.StringIO()
         env = {"TIK2TEXT_KEY_FILE": str(self.key_file)}
         with patch.dict(os.environ, env, clear=False), \
              patch.dict(os.environ, {"TIK2TEXT_API_KEY": ""}, clear=False), \
              patch("sys.stdout", out), patch("sys.stderr", err):
-            rc = transcribe.main(["--api-base", self.mock.base_url, "https://v.douyin.com/abc123/"])
+            self.assertEqual(transcribe.main(["--request-trial"]), 0)
+            self.assertEqual(self.key_file.stat().st_mode & 0o777, 0o600)
+            self.assertNotIn("TRIAL-ABCD", out.getvalue() + err.getvalue())
+            rc = transcribe.main(["https://v.douyin.com/abc123/"])
 
         self.assertEqual(rc, 0, err.getvalue())
         self.assertEqual(out.getvalue().strip(), "这是测试提取出来的口播文案。")
@@ -185,10 +197,43 @@ class TranscribeCliTests(unittest.TestCase):
         with patch.dict(os.environ, env, clear=False), \
              patch.dict(os.environ, {"TIK2TEXT_API_KEY": ""}, clear=False), \
              patch("sys.stdout", out2), patch("sys.stderr", io.StringIO()):
-            rc2 = transcribe.main(["--api-base", self.mock.base_url, "--quota"])
+            rc2 = transcribe.main(["--quota"])
         self.assertEqual(rc2, 0)
         self.assertIn("2.8 min", out2.getvalue())
         self.assertEqual(len([c for c in self.mock.calls if c["path"] == "/api/v1/trial-key"]), 1)
+
+    def test_no_implicit_trial(self):
+        with patch.dict(os.environ, {"TIK2TEXT_API_KEY": ""}), patch("sys.stderr", io.StringIO()):
+            for args in (["--quota"], ["https://v.douyin.com/abc/"]):
+                self.assertEqual(transcribe.main(args), 1)
+            self.assertFalse(self.key_file.exists())
+        self.assertEqual(self.mock.calls, [])
+
+    def test_refuse_overwrite_and_missing_paths(self):
+        self.key_file.write_text("existing")
+        with patch.dict(os.environ, {"TIK2TEXT_API_KEY": ""}), patch("sys.stderr", io.StringIO()):
+            self.assertEqual(transcribe.main(["--request-trial"]), 1)
+            self.assertEqual(transcribe.main(["/missing/private.mp4"]), 1)
+        self.assertEqual(self.key_file.read_text(), "existing")
+        self.assertEqual(self.mock.calls, [])
+
+    def test_legacy_key_is_rejected_without_echo(self):
+        err = io.StringIO()
+        with patch("sys.stderr", err):
+            self.assertEqual(transcribe.main(["--api-key", "private-value", "--quota"]), 2)
+        self.assertNotIn("private-value", err.getvalue())
+        self.assertEqual(self.mock.calls, [])
+
+    def test_custom_origin_cannot_receive_key(self):
+        with patch.dict(os.environ, {"TIK2TEXT_API_BASE": "https://example.org"}), patch("sys.stderr", io.StringIO()):
+            self.assertEqual(transcribe.main(["--quota"]), 1)
+        self.assertEqual(self.mock.calls, [])
+
+    def test_invalid_trial_response(self):
+        with patch.dict(os.environ, {"TIK2TEXT_API_KEY": ""}), patch("sys.stderr", io.StringIO()), \
+             patch.object(transcribe, "request_trial_key", return_value={"api_key": "TRIAL-x\nother"}):
+            self.assertEqual(transcribe.main(["--request-trial"]), 1)
+        self.assertFalse(self.key_file.exists())
 
     def test_local_audio_upload_and_markdown_output(self) -> None:
         wav_path = Path(self.tmp.name) / "我的录音.wav"
@@ -197,10 +242,6 @@ class TranscribeCliTests(unittest.TestCase):
         with patch("sys.stderr", io.StringIO()):
             rc = transcribe.main(
                 [
-                    "--api-base",
-                    self.mock.base_url,
-                    "--api-key",
-                    "TIK-1111-2222-3333",
                     "--format",
                     "markdown",
                     "-o",
@@ -243,10 +284,6 @@ class TranscribeCliTests(unittest.TestCase):
         with patch("sys.stdout", out), patch("sys.stderr", io.StringIO()):
             rc = transcribe.main(
                 [
-                    "--api-base",
-                    self.mock.base_url,
-                    "--api-key",
-                    "TIK-1111-2222-3333",
                     "--format",
                     "json",
                     str(mp4_path),
@@ -269,10 +306,6 @@ class TranscribeCliTests(unittest.TestCase):
              patch("sys.stdout", out), patch("sys.stderr", io.StringIO()):
             rc = transcribe.main(
                 [
-                    "--api-base",
-                    self.mock.base_url,
-                    "--api-key",
-                    "TIK-1111-2222-3333",
                     str(wav_path),
                 ]
             )
