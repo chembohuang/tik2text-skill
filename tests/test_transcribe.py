@@ -156,6 +156,16 @@ class _MockServer:
         self.server.server_close()
 
 
+class SkillAttributionTests(unittest.TestCase):
+    def test_upgrade_links_retain_skill_source(self):
+        self.assertEqual(transcribe.UPGRADE_URL, "https://tik2text.com/?agent=skill#pricing")
+        self.assertEqual(transcribe.UPGRADE_URL_ZH, "https://tik2text.com/zh?agent=skill#pricing")
+        data = {"detail": {"code": "quota", "message": "https://tik2text.com/zh?agent=api#pricing",
+                           "upgrade_url": "https://tik2text.com/?agent=api#pricing"}}
+        _, msg, url = transcribe._parse_error_body(json.dumps(data).encode())
+        self.assertEqual((msg, url), (transcribe.UPGRADE_URL_ZH, transcribe.UPGRADE_URL))
+
+
 class TranscribeCliTests(unittest.TestCase):
     def setUp(self) -> None:
         self.mock = _MockServer()

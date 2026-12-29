@@ -25,8 +25,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 DEFAULT_API_BASE = "https://tik2text.com"
 USER_AGENT = "tik2text-skill/1.0"
-UPGRADE_URL = "https://tik2text.com/#pricing"
-UPGRADE_URL_ZH = "https://tik2text.com/zh#pricing"
+UPGRADE_URL = "https://tik2text.com/?agent=skill#pricing"
+UPGRADE_URL_ZH = "https://tik2text.com/zh?agent=skill#pricing"
 
 DIRECT_AUDIO_EXTS = {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac", ".webm"}
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".avi", ".flv", ".ts", ".m4v", ".wmv", ".mpg", ".mpeg", ".3gp"}
@@ -73,7 +73,8 @@ def _parse_error_body(raw: bytes) -> Tuple[str, str, str]:
         code = str(detail.get("code") or "http_error")
         msg = str(detail.get("message") or detail.get("detail") or json.dumps(detail, ensure_ascii=False))
         upgrade = str(detail.get("upgrade_url") or UPGRADE_URL)
-        return (code, msg, upgrade)
+        return (code, msg.replace("?agent=api#pricing", "?agent=skill#pricing"),
+                upgrade.replace("?agent=api#pricing", "?agent=skill#pricing"))
     return ("http_error", str(detail), UPGRADE_URL)
 
 
