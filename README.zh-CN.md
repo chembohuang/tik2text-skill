@@ -8,6 +8,13 @@
 
 > 给 AI Agent 发一个 **抖音 / TikTok 链接** 或 **本地音视频文件路径**，直接返回带标点的完整口播文案。零 Python 第三方依赖，可自行申请 3 分钟免费试用额度，由 [Tik2Text](https://tik2text.com/zh) 提供转写服务。
 
+### 官方实战指南与配套工具
+
+- **Codex & Claude Code 本地文件 Skill 实战**：https://tik2text.com/zh/skill
+- **豆包电脑版远程 MCP & 扣子 HTTP 工作流**：https://tik2text.com/zh/mcp
+- **开发者 API（OpenAPI 3.1）与按秒计费单价**：https://tik2text.com/zh/api
+- **免登录独立音频提取（抖音/TikTok MP3 + 本地 MP4 零上传）**：https://tik2text.com/zh/douyin-audio-download | https://tik2text.com/zh/tiktok-audio-download
+
 开箱兼容 **Claude Code**、**Cursor**、**Codex**、**Antigravity**、**OpenClaw** 及所有支持 [Agent Skills](https://agentskills.io) 规范的 AI 工具。
 
 ---
