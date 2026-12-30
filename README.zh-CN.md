@@ -2,6 +2,8 @@
 
 [English](./README.md) | **简体中文**
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chembohuang-tik2text-skill-1a30ba99/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chembohuang-tik2text-skill-1a30ba99)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB.svg)](https://www.python.org/)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-10b981.svg)](https://agentskills.io)
