@@ -13,6 +13,7 @@
 - **Codex & Claude Code 本地文件 Skill 实战**：https://tik2text.com/zh/skill
 - **豆包电脑版远程 MCP & 扣子 HTTP 工作流**：https://tik2text.com/zh/mcp
 - **开发者 API（OpenAPI 3.1）与按秒计费单价**：https://tik2text.com/zh/api
+- **官方浏览器插件（Edge 商店免翻墙直装 / Chrome，支持博主主页多选 10 条批量转写）**：[Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/gabbcbfoiahknljnfhfkngkfejdadhpp) | [Chrome 应用商店](https://chromewebstore.google.com/detail/lhkgobekjlpfdpabkfgmjndobkmbjjld) | [中文使用指南](https://tik2text.com/zh/browser-extension)
 - **免登录独立音频提取（抖音/TikTok MP3 + 本地 MP4 零上传）**：https://tik2text.com/zh/douyin-audio-download | https://tik2text.com/zh/tiktok-audio-download
 
 开箱兼容 **Claude Code**、**Cursor**、**Codex**、**Antigravity**、**OpenClaw** 及所有支持 [Agent Skills](https://agentskills.io) 规范的 AI 工具。
