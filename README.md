@@ -15,6 +15,7 @@
 - **Codex & Claude Code Skill Guide**: https://tik2text.com/video-to-text-skill
 - **Remote Streamable HTTP MCP & Coze HTTP Examples**: https://tik2text.com/tiktok-mcp
 - **REST API (OpenAPI 3.1) & Transparent Pay-Per-Second Rates**: https://tik2text.com/developers
+- **Official Browser Extension (Edge Add-ons & Chrome Web Store, batch-pick 10 videos)**: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/gabbcbfoiahknljnfhfkngkfejdadhpp) | [Chrome Web Store](https://chromewebstore.google.com/detail/lhkgobekjlpfdpabkfgmjndobkmbjjld) | [Extension Guide](https://tik2text.com/browser-extension)
 - **No-Signup Audio MP3 Extractors (Public Links + Browser-Local MP4)**: https://tik2text.com/tiktok-audio-download | https://tik2text.com/douyin-audio-download
 
 Works out of the box with **Claude Code**, **Cursor**, **Codex**, **Antigravity**, **OpenClaw**, and any agent supporting the [Agent Skills](https://agentskills.io) specification.
